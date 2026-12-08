@@ -1,0 +1,36 @@
+{
+  "fonction": "GET api/signalement/consulter",
+  "description": "Retourne la liste des signalements du plus récent au plus ancien. Nécessite une clé API valide.",
+  "entrees": [
+    {
+      "nom": "apiKey",
+      "type": "string",
+      "partitions": [
+        { "label": "CleValide",   "type": "nominal" },
+        { "label": "CleInvalide", "type": "exceptionnel" },
+        { "label": "CleAbsente",  "type": "exceptionnel" }
+      ]
+    }
+  ],
+  "sorties": [
+    { "label": "200 - liste signalements" },
+    { "label": "401 Unauthorized" }
+  ],
+  "cas_de_test": [
+    {
+      "id": 1,
+      "entrees": { "apiKey": "CleValide" },
+      "sortie": "200 - liste signalements"
+    },
+    {
+      "id": 2,
+      "entrees": { "apiKey": "CleInvalide" },
+      "sortie": "401 Unauthorized"
+    },
+    {
+      "id": 3,
+      "entrees": { "apiKey": "CleAbsente" },
+      "sortie": "401 Unauthorized"
+    }
+  ]
+}

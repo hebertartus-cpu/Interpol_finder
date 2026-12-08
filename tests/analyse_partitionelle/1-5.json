@@ -1,0 +1,36 @@
+{
+  "fonction": "GET api/trouve/rouge/naissanceproche2/{ville}",
+  "description": "Retourne la liste des criminels nés les plus proches d'une ville donnée, ainsi que la distance à ladite ville. Prend en entrée le nom d'une ville.",
+  "entrees": [
+    {
+      "nom": "ville",
+      "type": "string",
+      "partitions": [
+        { "label": "NomVilleValide",  "type": "nominal" },
+        { "label": "ChaineNonVille",  "type": "exceptionnel" },
+        { "label": "ChaineVide",      "type": "exceptionnel" }
+      ]
+    }
+  ],
+  "sorties": [
+    { "label": "200 - liste criminels + distance" },
+    { "label": "400 Bad Request" }
+  ],
+  "cas_de_test": [
+    {
+      "id": 1,
+      "entrees": { "ville": "NomVilleValide" },
+      "sortie": "200 - liste criminels + distance"
+    },
+    {
+      "id": 2,
+      "entrees": { "ville": "ChaineNonVille" },
+      "sortie": "400 Bad Request"
+    },
+    {
+      "id": 3,
+      "entrees": { "ville": "ChaineVide" },
+      "sortie": "400 Bad Request"
+    }
+  ]
+}

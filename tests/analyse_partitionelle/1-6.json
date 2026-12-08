@@ -1,0 +1,30 @@
+{
+  "fonction": "GET api/trouve/rouge/crimeportesur/{mot}",
+  "description": "Retourne la liste des crimes dont un mot est présent dans la description (peu importe la langue), ainsi que l'identifiant et le lien vers les personnes les ayant commis. Prend en entrée une chaîne de caractères quelconque sans validation, sauf si vide.",
+  "entrees": [
+    {
+      "nom": "mot",
+      "type": "string",
+      "partitions": [
+        { "label": "ChaineQuelconque", "type": "nominal" },
+        { "label": "ChaineVide",       "type": "exceptionnel" }
+      ]
+    }
+  ],
+  "sorties": [
+    { "label": "200 - liste crimes" },
+    { "label": "400 Bad Request" }
+  ],
+  "cas_de_test": [
+    {
+      "id": 1,
+      "entrees": { "mot": "ChaineQuelconque" },
+      "sortie": "200 - liste crimes"
+    },
+    {
+      "id": 2,
+      "entrees": { "mot": "ChaineVide" },
+      "sortie": "400 Bad Request"
+    }
+  ]
+}

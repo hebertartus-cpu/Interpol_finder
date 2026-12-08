@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Analyse partitionnelle – GET api/trouve/rouge/naissanceproche2/{ville}</title>
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    color: #1a1a2e;
+    padding: 2rem;
+  }
+
+  /* ── Header ── */
+  header {
+    margin-bottom: 1.5rem;
+  }
+  header h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #c0103a;
+    letter-spacing: 0.02em;
+  }
+  header .subtitle {
+    font-size: 0.85rem;
+    color: #555;
+    margin-top: 0.3rem;
+  }
+  header .func {
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    background: #1a1a2e;
+    color: #f0f0f0;
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    margin-top: 0.6rem;
+  }
+
+  /* ── Table wrapper ── */
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    min-width: 100%;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  /* ── Cells ── */
+  td, th {
+    border: 1px solid #d0d4e8;
+    padding: 0.4rem 0.6rem;
+    text-align: center;
+    vertical-align: middle;
+    white-space: pre-line;
+  }
+
+  /* ── Section labels (Entrées / Sorties) ── */
+  .section-label {
+    background: #1a1a2e;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    width: 32px;
+    padding: 0.6rem 0.3rem;
+  }
+  .sortie-label { background: #c0103a; }
+
+  /* ── Variable label ── */
+  .var-label {
+    font-weight: 600;
+    background: #eef0f8;
+    color: #1a1a2e;
+    width: 100px;
+  }
+
+  /* ── Partitions ── */
+  .partition-nom {
+    background: #fff;
+    text-align: left;
+    padding-left: 0.7rem;
+  }
+  .partition-except {
+    background: #fff5f7;
+    color: #b00020;
+    text-align: left;
+    padding-left: 0.7rem;
+    font-style: italic;
+  }
+
+  /* ── Case number row ── */
+  .case-num {
+    background: #1a1a2e;
+    color: #a8b0d0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    min-width: 32px;
+  }
+
+  /* ── Cross mark ── */
+  .cell { min-width: 32px; }
+  .cross {
+    color: #c0103a;
+    font-size: 1.1rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  /* ── Sortie rows ── */
+  .sortie-val {
+    background: #f0f4ff;
+    font-weight: 600;
+    text-align: left;
+    padding-left: 0.7rem;
+  }
+  .sortie-invalid {
+    background: #fff0f3;
+    color: #b00020;
+    font-style: italic;
+    text-align: left;
+    padding-left: 0.7rem;
+  }
+
+  /* ── Separator ── */
+  tr.separator td {
+    padding: 0;
+    height: 4px;
+    background: #c0103a;
+    border: none;
+  }
+
+  /* ── Corner cells ── */
+  .corner {
+    background: #eef0f8;
+    border-color: #d0d4e8;
+  }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 1rem;
+    font-size: 0.75rem;
+    color: #888;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Analyse Partitionnelle – Table de Décision</h1>
+  <div class="subtitle">Retourne la liste des criminels nés les plus proches d'une ville donnée, ainsi que la distance à ladite ville. Prend en entrée le nom d'une ville.</div>
+  <div class="func">GET api/trouve/rouge/naissanceproche2/{ville}</div>
+</header>
+<div class="table-wrapper">
+<table>
+  <tbody>
+    <tr><td class="corner"></td><td class="corner"></td><td class="corner"></td><td class="case-num">1</td><td class="case-num">2</td><td class="case-num">3</td></tr>
+<tr><th rowspan="3" class="section-label">Entrées</th><td rowspan="3" class="var-label">ville</td><td class="partition-nom">NomVilleValide</td><td class="cell"><span class="cross">✗</span></td><td class="cell"></td><td class="cell"></td></tr>
+<tr><td class="partition-except">ChaineNonVille</td><td class="cell"></td><td class="cell"><span class="cross">✗</span></td><td class="cell"></td></tr>
+<tr><td class="partition-except">ChaineVide</td><td class="cell"></td><td class="cell"></td><td class="cell"><span class="cross">✗</span></td></tr>
+<tr class="separator"><td colspan="6"></td></tr>
+<tr><th rowspan="2" class="section-label sortie-label">Sortie
+attendue</th><td colspan="2" class="sortie-val">200 - liste criminels + distance</td><td class="cell"><span class="cross">✗</span></td><td class="cell"></td><td class="cell"></td></tr>
+<tr><td colspan="2" class="sortie-val">400 Bad Request</td><td class="cell"></td><td class="cell"><span class="cross">✗</span></td><td class="cell"><span class="cross">✗</span></td></tr>
+  </tbody>
+</table>
+</div>
+<footer>Généré automatiquement par generateur_table.py, fait par le groupe de SAE 4_01</footer>
+</body>
+</html>

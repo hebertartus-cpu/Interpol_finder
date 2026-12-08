@@ -1,0 +1,48 @@
+// Criminel
+{
+  _id: ObjectId(),
+  type: "criminel",
+  prenom: "John",
+  nom: "Doe",
+  dateOfBirth: ISODate("1980-05-12"),
+  nationalite: "FR",
+  image: "url/photo.jpg",
+  interpolId: "A-1234/5-2023",
+  crimes: ["vol à main armée", "fraude"]
+}
+
+// Disparu
+{
+  _id: ObjectId(),
+  type: "disparu",
+  prenom: "Marie",
+  nom: "Dupont",
+  dateOfBirth: ISODate("1992-03-20"),
+  nationalite: "BE",
+  image: "url/photo.jpg",
+  interpolId: null,
+  paysPassages: ["France", "Espagne", "Maroc"]
+}
+
+
+{
+  _id: ObjectId(),
+  total: 9420,
+  lastRefresh: ISODate("2026-03-17"),
+  criminels: [ObjectId("abc..."), ObjectId("def...")],  // refs type "criminel"
+  disparus:  [ObjectId("ghi..."), ObjectId("jkl...")]   // refs type "disparu"
+}
+
+db.createCollection("personnes", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["type", "prenom", "nom"],
+      properties: {
+        type: { enum: ["criminel", "disparu"] },
+        crimes: { bsonType: "array", description: "Uniquement pour type criminel" },
+        paysPassages: { bsonType: "array", description: "Uniquement pour type disparu" }
+      }
+    }
+  }
+})

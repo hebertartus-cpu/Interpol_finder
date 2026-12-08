@@ -1,0 +1,863 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "API SAE Interpol",
+    "description": "\n## Architecture Microservices (SAE 2.03)\nCette API agit comme un **Proxy Central (Gateway)**. Elle redirige les flux vers trois microservices spécialisés :\n\n---\n\n### Recherche Affinée — `/api/trouve`\nParcourt efficacement les notices Interpol (Rouges et Jaunes) pour extraire des statistiques et des comparaisons avancées.\n\n**Notices Rouges (Criminels) :**\n- Recherche aléatoire, par pays de crime, par mot-clé dans la description\n- Recherche par date de naissance ou ville de naissance (proximité géographique)\n- Récupération des visages par pays de naissance ou pays de crime\n- Liste des criminels ayant agi hors de leur pays d'origine\n\n**Notices Jaunes (Disparus) :**\n- Recherche par date de disparition ou ville (proximité géographique)\n- Liste des pays potentiellement visités\n- Ajout d'un pays visité (`POST`)\n\n---\n\n### Signalement Notices Jaunes — `/api/signalement`\nPermet de signaler la présence d'une personne disparue à un lieu et une date précis.\n\n- **Ajout** : coordonnées GPS obligatoires, photo optionnelle\n- **Consultation** : liste des signalements ou par ID Interpol (`Clef requise`)\n- **Clore** : suppression différée des signalements (202 — délai d'une heure) (`Clef requise`)\n- **Déclore** : annulation de la suppression si la personne est re-disparue (`Clef requise`)\n\n---\n\n### Gestion des Clefs API — `/api/clefs`\nMicroservice d'administration gérant les accès à l'API. **Réservé aux administrateurs.**\n\n- **Créer** : génère une nouvelle clef API aléatoire (`Admin requis`)\n- **Lister** : retourne toutes les clefs avec date de création et dernière utilisation (`Admin requis`)\n- **Supprimer** : supprime une clef par son ID (`Admin requis`)\n- **Purger** : supprime toutes les clefs non utilisées depuis plus de 6 mois (`Admin requis`)\n\n---\n\n### Sécurité\nL'authentification se fait via le header `x-api-key`.\n\n| Code | Signification |\n|------|--------------|\n| **401** | Clé absente ou invalide |\n| **403** | Droits insuffisants (Admin requis) |\n| **404** | ID Interpol introuvable |\n| **400** | Paramètre invalide (pays, date, ville...) |\n| **422** | Données incomplètes (coordonnées GPS obligatoires) |\n| **202** | Demande de suppression prise en compte (délai d'1h) |\n        ",
+    "version": "1.0.0"
+  },
+  "host": "172.21.180.254:8080",
+  "basePath": "/api",
+  "schemes": [
+    "http"
+  ],
+  "paths": {
+    "/trouve/test": {
+      "get": {
+        "tags": [
+          "Recherche"
+        ],
+        "description": "Test microservice Recherche",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/trouve/personne/{id}": {
+      "get": {
+        "tags": [
+          "Recherche"
+        ],
+        "summary": "Rechercher une personne par son identifiant",
+        "description": "Renvoie une personne par son identifiant Interpol",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Identifiant Interpol"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "404": {
+            "description": "Personne non trouvée",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Aucun criminel trouvé avec l'ID xyz"
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trouve/personnes": {
+      "get": {
+        "tags": [
+          "Recherche"
+        ],
+        "summary": "Lister toutes les personnes",
+        "description": "Renvoie la liste de toutes les personnes",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/trouve/rouge/{action}": {
+      "get": {
+        "tags": [
+          "Recherche - Rouge"
+        ],
+        "summary": "Actions sans paramètre",
+        "description": "Actions disponibles :<br><br>**aleatoire** — Renvoie un criminel de la liste rouge choisi aléatoirement.<br><br>**mechantpaschezlui** — Renvoie la liste des criminels ayant commis leurs crimes hors de leur pays d\\'origine.",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/trouve/rouge/{action}/{param}": {
+      "get": {
+        "tags": [
+          "Recherche - Rouge"
+        ],
+        "summary": "Actions avec paramètre",
+        "description": "Actions disponibles :<br><br>**paysdecrime/{pays}** — Renvoie la liste des crimes commis dans un pays ainsi que l\\'identifiant et le lien vers les personnes les ayant commis. Le pays doit être en français. Erreur 400 si le pays est invalide.<br><br>**insulte/{interpolId}** — Renvoie le prénom et nom d\\'un criminel suivi d\\'une insulte (ex: HALUSHKO DENYS, Elle/il est du genre à éplucher les cailloux.). Erreur 404 si l\\'ID est introuvable.<br><br>**naissanceproche/{date}** — Renvoie la liste des criminels nés les plus proches d\\'une date (au-dessus comme en dessous). Date au format jj-mm-aaaa. Erreur 400 si le format est invalide.<br><br>**naissanceprochegeo/{ville}** — Renvoie la liste des criminels nés les plus proches d\\'une ville et la distance à ladite ville. Erreur 400 si la ville est invalide.<br><br>**crimeportesur/{mot}** — Renvoie la liste des crimes dont un mot est présent dans la description, peu importe la langue, ainsi que l\\'identifiant et le lien vers les personnes les ayant commis. Erreur 400 si la chaîne est vide.<br><br>**visage/paysnaissance/{pays}** — Renvoie les visages de tous les criminels nés dans un pays (en français). Erreur 400 si le pays est invalide.<br><br>**visage/payscrime/{pays}** — Renvoie les visages de tous les criminels ayant agi dans un pays (en français). Erreur 400 si le pays est invalide.",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "param",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Format invalide"
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "404": {
+            "description": "ID introuvable",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Aucun criminel trouvé avec l'ID xyz"
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trouve/jaune/{action}": {
+      "get": {
+        "tags": [
+          "Recherche - Jaune"
+        ],
+        "summary": "Actions sans parmètre",
+        "description": "Actions sans paramètre",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/trouve/jaune/{action}/{param}": {
+      "get": {
+        "tags": [
+          "Recherche - Jaune"
+        ],
+        "summary": "Actions avec parmètre",
+        "description": "Actions disponibles :<br><br>**disparuproche/{date}** — Renvoie la liste des disparus les plus proches d\\'une date (au-dessus comme en dessous). Date au format jj-mm-aaaa. Erreur 400 si le format est invalide.<br><br>**disparuprochegeo/{ville}** — Renvoie la liste des disparus les plus proches d\\'une ville et la distance à ladite ville. Erreur 400 si la ville est invalide.<br><br>**peutetrealler/{pays}** — Renvoie la liste des disparus ayant pu passer par un pays. Le pays doit être en français. Erreur 400 si le pays est invalide.",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "param",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Format invalide"
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trouve/jaune/estaller/{interpolId}": {
+      "post": {
+        "tags": [
+          "Recherche - Jaune"
+        ],
+        "summary": "Ajouter un pays potentiellement visité par une personne disparue",
+        "description": "Permet l\\'ajout d\\'un pays à la liste des pays pouvant être visités par une personne disparue",
+        "parameters": [
+          {
+            "name": "interpolId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Identifiant Interpol de la personne disparue"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "pays": {
+                  "type": "string",
+                  "example": "France"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Pays ajouté",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "string",
+                  "example": "Objet correctement créé"
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "400": {
+            "description": "Pays invalide",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Format de date invalide. Attendu: JJ-MM-AAAA"
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "404": {
+            "description": "ID Interpol non trouvé",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Aucun criminel trouvé avec l'ID xyz"
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/signalement/test": {
+      "get": {
+        "tags": [
+          "Signalement"
+        ],
+        "description": "Test microservice Signalement",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/signalement/consulter": {
+      "get": {
+        "tags": [
+          "Signalement"
+        ],
+        "summary": "Lister tous les signalements",
+        "description": "Récupère la liste complète des signalements enregistrés dans le système.",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "description": "Clé API",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste des signalements récupérée avec succès.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "dateSignalement": {
+                    "type": "string",
+                    "example": "2026-03-25"
+                  },
+                  "coordonnees": {
+                    "type": "string",
+                    "example": "45.5, 2.5"
+                  },
+                  "image": {},
+                  "interpolId": {
+                    "type": "string",
+                    "example": "123"
+                  }
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "401": {
+            "description": "API key invalide ou manquante"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/signalement/consulter/{interpolId}": {
+      "get": {
+        "tags": [
+          "Signalement"
+        ],
+        "summary": "Consulter les signalements d\\'une personne disparue par ID Interpol",
+        "description": "Récupère la liste des signalements pour une personne disparue identifiée par son interpolId.",
+        "parameters": [
+          {
+            "name": "interpolId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "description": "Clé API",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste des signalements récupérée avec succès."
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "API key invalide ou manquante."
+          },
+          "404": {
+            "description": "ID Interpol introuvable ou non associé à une personne disparue."
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/signalement/ajouter/{interpolId}": {
+      "post": {
+        "tags": [
+          "Signalement"
+        ],
+        "summary": "Ajouter un nouveau signalement",
+        "description": "10 requêtes par heure autorisées",
+        "parameters": [
+          {
+            "name": "interpolId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "ID Interpol d'une personne disparue"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Détails du signalement",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "dateSignalement": {
+                  "type": "string",
+                  "example": "2026-03-25T10:00:00.000Z"
+                },
+                "coordonnees": {
+                  "type": "string",
+                  "example": "47.2184,-1.5536"
+                },
+                "image": {
+                  "type": "string",
+                  "example": "https://example.com/photo.jpg"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Objet correctement créé"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "interpolId incorrect ou non associé à une personne disparue"
+          },
+          "422": {
+            "description": "Données manquantes ou invalides"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/signalement/clore/{interpolId}": {
+      "delete": {
+        "tags": [
+          "Signalement"
+        ],
+        "summary": "Clore les signalements d\\'une personne disparue (suppression differee)",
+        "description": "",
+        "parameters": [
+          {
+            "name": "interpolId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "ID Interpol d'une personne disparue"
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "description": "Clé API",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Suppression planifiée"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "API key invalide ou manquante"
+          },
+          "404": {
+            "description": "interpolId incorrect ou non associé à une personne disparue"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/signalement/declore/{interpolId}": {
+      "put": {
+        "tags": [
+          "Signalement"
+        ],
+        "summary": "Annuler une suppression planifiee de signalements",
+        "description": "",
+        "parameters": [
+          {
+            "name": "interpolId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "ID Interpol d'une personne disparue"
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "description": "Clé API",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Annulation effectuée ou aucune suppression planifiée"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "API key invalide ou manquante"
+          },
+          "404": {
+            "description": "interpolId incorrect ou non associé à une personne disparue"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/clefs/lister": {
+      "get": {
+        "tags": [
+          "Clefs"
+        ],
+        "summary": "Lister les clefs API",
+        "description": "Retourne la liste des clefs API avec leur date de création et de dernière utilisation. Nécessite une clef admin.",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "description": "Clef API admin",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Clé absente ou invalide",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Clé API absente ou non valide."
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "403": {
+            "description": "Droits insuffisants",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Accès refusé. Droits administrateur requis."
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clefs/creer": {
+      "post": {
+        "tags": [
+          "Clefs"
+        ],
+        "summary": "Créer une nouvelle clef API",
+        "description": "Génère une nouvelle clef API aléatoire. Nécessite une clef admin.",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Clef API admin"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Clef créée",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "string",
+                  "example": "Objet correctement créé"
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "401": {
+            "description": "Clé absente ou invalide",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Clé API absente ou non valide."
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "403": {
+            "description": "Droits insuffisants",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Accès refusé. Droits administrateur requis."
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/clefs/supprimer/{keyId}": {
+      "delete": {
+        "tags": [
+          "Clefs"
+        ],
+        "summary": "Supprimer une clef API",
+        "description": "Supprime une clef API par son identifiant. Nécessite une clef admin.",
+        "parameters": [
+          {
+            "name": "keyId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Identifiant de la clef à supprimer"
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Clef API admin"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Clef supprimée",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "Clé supprimée avec succès"
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "401": {
+            "description": "Clé absente ou invalide",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Clé API absente ou non valide."
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "403": {
+            "description": "Droits insuffisants",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Accès refusé. Droits administrateur requis."
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "404": {
+            "description": "Clef introuvable",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Aucun criminel trouvé avec l'ID xyz"
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/clefs/purger": {
+      "delete": {
+        "tags": [
+          "Clefs"
+        ],
+        "summary": "Purger les clefs inactives",
+        "description": "Supprime toutes les clefs API non utilisées depuis plus de 6 mois. Nécessite une clef admin.",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Clef API admin"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Purge effectuée"
+          },
+          "401": {
+            "description": "Clé absente ou invalide",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Clé API absente ou non valide."
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          },
+          "403": {
+            "description": "Droits insuffisants",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Accès refusé. Droits administrateur requis."
+                }
+              },
+              "xml": {
+                "name": "main"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/clefs/validate": {
+      "post": {
+        "tags": [
+          "Clefs"
+        ],
+        "summary": "Valider une clé API",
+        "description": "Valide une clé API et met à jour sa date de dernière utilisation.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "Clé API à valider",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "example": "64characterhexstring"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Clé valide"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Clé invalide ou expirée"
+          }
+        }
+      }
+    }
+  }
+}

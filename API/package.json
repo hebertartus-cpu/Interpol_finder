@@ -1,0 +1,43 @@
+{
+  "name": "s4.01",
+  "version": "1.0.0",
+  "description": "SAE API rest",
+  "main": "server.mjs",
+  "scripts": {
+    "start-proxy": "node server/serverProxy.mjs",
+    "start-recherche": "node server/serverRecherche.mjs",
+    "start-signalements": "node server/serverSignalement.mjs",
+    "start-clefs": "node server/serverClefs.mjs",
+    "start-db": "mkdir -p data/db-clefs data/db-recherche data/db-signalement",
+    "test": "node --test --experimental-test-coverage --test-force-exit api/test/*",
+    "test:model": "node --test api/test/model.test.mjs",
+    "test:mutation:controller": "stryker run stryker.controller.conf.mjs",
+    "test:mutation:dao": "stryker run stryker.dao.conf.mjs",
+    "test:mutation:model": "stryker run stryker.models.conf.mjs",
+    "test:mutation:route": "stryker run stryker.routes.conf.mjs",
+    "start-gendoc": "node swagger.mjs"
+  },
+  "type": "module",
+  "author": "eq_4_01",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "express-http-proxy": "^2.1.2",
+    "express-rate-limit": "^8.3.1",
+    "https-proxy-agent": "^8.0.0",
+    "mongodb": "^7.1.0",
+    "mongodb-memory-server": "^11.0.1",
+    "mongoose": "^9.3.1",
+    "node-fetch": "^3.3.2",
+    "random": "^5.4.1",
+    "supertest": "^7.2.2",
+    "swagger-ui-express": "^5.0.1",
+    "systeminformation": "^5.31.5"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^9.6.0",
+    "@stryker-mutator/javascript-mutator": "^4.0.0",
+    "swagger-autogen": "^2.23.7"
+  }
+}

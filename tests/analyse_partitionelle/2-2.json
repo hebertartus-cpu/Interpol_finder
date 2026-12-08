@@ -1,0 +1,56 @@
+{
+  "fonction": "GET api/signalement/consulter/{interpolId}",
+  "description": "Retourne la liste des signalements relatifs à une personne disparue. Nécessite une clé API valide. Prend en entrée l'identifiant Interpol d'une personne portée disparue.",
+  "entrees": [
+    {
+      "nom": "apiKey",
+      "type": "string",
+      "partitions": [
+        { "label": "CleValide",   "type": "nominal" },
+        { "label": "CleInvalide", "type": "exceptionnel" },
+        { "label": "CleAbsente",  "type": "exceptionnel" }
+      ]
+    },
+    {
+      "nom": "interpolId",
+      "type": "string",
+      "partitions": [
+        { "label": "IdExistant",   "type": "nominal" },
+        { "label": "IdInexistant", "type": "exceptionnel" },
+        { "label": "ChaineVide",   "type": "exceptionnel" }
+      ]
+    }
+  ],
+  "sorties": [
+    { "label": "200 - liste signalements" },
+    { "label": "401 Unauthorized" },
+    { "label": "404 Not Found" }
+  ],
+  "cas_de_test": [
+    {
+      "id": 1,
+      "entrees": { "apiKey": "CleValide", "interpolId": "IdExistant" },
+      "sortie": "200 - liste signalements"
+    },
+    {
+      "id": 2,
+      "entrees": { "apiKey": "CleInvalide", "interpolId": "IdExistant" },
+      "sortie": "401 Unauthorized"
+    },
+    {
+      "id": 3,
+      "entrees": { "apiKey": "CleAbsente", "interpolId": "IdExistant" },
+      "sortie": "401 Unauthorized"
+    },
+    {
+      "id": 4,
+      "entrees": { "apiKey": "CleValide", "interpolId": "IdInexistant" },
+      "sortie": "404 Not Found"
+    },
+    {
+      "id": 5,
+      "entrees": { "apiKey": "CleValide", "interpolId": "ChaineVide" },
+      "sortie": "404 Not Found"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "fonction": "POST api/signalement/ajouter/{interpolId}",
+  "description": "Permet d'effectuer un signalement pour une personne portée disparue en indiquant une date, un lieu en coordonnées GPS et optionnellement une photo. Prend en entrée l'identifiant Interpol d'une personne portée disparue.",
+  "entrees": [
+    {
+      "nom": "interpolId",
+      "type": "string",
+      "partitions": [
+        { "label": "IdExistant",   "type": "nominal" },
+        { "label": "IdInexistant", "type": "exceptionnel" },
+        { "label": "ChaineVide",   "type": "exceptionnel" }
+      ]
+    },
+    {
+      "nom": "date",
+      "type": "string",
+      "partitions": [
+        { "label": "DateValide",        "type": "nominal" },
+        { "label": "DateAbsente",       "type": "exceptionnel" },
+        { "label": "FormatInvalide",    "type": "exceptionnel" }
+      ]
+    },
+    {
+      "nom": "coordonneesGPS",
+      "type": "string",
+      "partitions": [
+        { "label": "CoordonneesValides",        "type": "nominal" },
+        { "label": "CoordonneesAbsentes",       "type": "exceptionnel" },
+        { "label": "CoordonneesFormatInvalide", "type": "exceptionnel" }
+      ]
+    },
+    {
+      "nom": "photo",
+      "type": "file",
+      "partitions": [
+        { "label": "PhotoFournie",             "type": "nominal" },
+        { "label": "PhotoAbsente",             "type": "nominal" },
+        { "label": "PhotoFormatInvalide",      "type": "exceptionnel" }
+      ]
+    }
+  ],
+  "sorties": [
+    { "label": "201 - signalement créé" },
+    { "label": "404 Not Found" },
+    { "label": "422 Unprocessable Entity" }
+  ],
+  "cas_de_test": [
+    {
+      "id": 1,
+      "entrees": { "interpolId": "IdExistant", "date": "DateValide", "coordonneesGPS": "CoordonneesValides", "photo": "PhotoFournie" },
+      "sortie": "201 - signalement créé"
+    },
+    {
+      "id": 2,
+      "entrees": { "interpolId": "IdExistant", "date": "DateValide", "coordonneesGPS": "CoordonneesValides", "photo": "PhotoAbsente" },
+      "sortie": "201 - signalement créé"
+    },
+    {
+      "id": 3,
+      "entrees": { "interpolId": "IdInexistant", "date": "DateValide", "coordonneesGPS": "CoordonneesValides", "photo": "PhotoAbsente" },
+      "sortie": "404 Not Found"
+    },
+    {
+      "id": 4,
+      "entrees": { "interpolId": "ChaineVide", "date": "DateValide", "coordonneesGPS": "CoordonneesValides", "photo": "PhotoAbsente" },
+      "sortie": "404 Not Found"
+    },
+    {
+      "id": 5,
+      "entrees": { "interpolId": "IdExistant", "date": "DateAbsente", "coordonneesGPS": "CoordonneesValides", "photo": "PhotoAbsente" },
+      "sortie": "422 Unprocessable Entity"
+    },
+    {
+      "id": 6,
+      "entrees": { "interpolId": "IdExistant", "date": "FormatInvalide", "coordonneesGPS": "CoordonneesValides", "photo": "PhotoAbsente" },
+      "sortie": "422 Unprocessable Entity"
+    },
+    {
+      "id": 7,
+      "entrees": { "interpolId": "IdExistant", "date": "DateValide", "coordonneesGPS": "CoordonneesAbsentes", "photo": "PhotoAbsente" },
+      "sortie": "422 Unprocessable Entity"
+    },
+    {
+      "id": 8,
+      "entrees": { "interpolId": "IdExistant", "date": "DateValide", "coordonneesGPS": "CoordonneesFormatInvalide", "photo": "PhotoAbsente" },
+      "sortie": "422 Unprocessable Entity"
+    },
+    {
+      "id": 9,
+      "entrees": { "interpolId": "IdExistant", "date": "DateValide", "coordonneesGPS": "CoordonneesValides", "photo": "PhotoFormatInvalide" },
+      "sortie": "422 Unprocessable Entity"
+    }
+  ]
+}

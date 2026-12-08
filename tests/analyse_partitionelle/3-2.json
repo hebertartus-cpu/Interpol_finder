@@ -1,0 +1,43 @@
+{
+  "fonction": "GET api/clefs/lister",
+  "description": "Retourne la liste des clés API avec leurs dates de création et de dernière utilisation. Nécessite une clé API admin valide.",
+  "entrees": [
+    {
+      "nom": "apiKey",
+      "type": "string",
+      "partitions": [
+        { "label": "CleAdminValide",    "type": "nominal" },
+        { "label": "CleValideNonAdmin", "type": "exceptionnel" },
+        { "label": "CleInvalide",       "type": "exceptionnel" },
+        { "label": "CleAbsente",        "type": "exceptionnel" }
+      ]
+    }
+  ],
+  "sorties": [
+    { "label": "200 - liste clés" },
+    { "label": "401 Unauthorized" },
+    { "label": "403 Forbidden" }
+  ],
+  "cas_de_test": [
+    {
+      "id": 1,
+      "entrees": { "apiKey": "CleAdminValide" },
+      "sortie": "200 - liste clés"
+    },
+    {
+      "id": 2,
+      "entrees": { "apiKey": "CleValideNonAdmin" },
+      "sortie": "403 Forbidden"
+    },
+    {
+      "id": 3,
+      "entrees": { "apiKey": "CleInvalide" },
+      "sortie": "401 Unauthorized"
+    },
+    {
+      "id": 4,
+      "entrees": { "apiKey": "CleAbsente" },
+      "sortie": "401 Unauthorized"
+    }
+  ]
+}

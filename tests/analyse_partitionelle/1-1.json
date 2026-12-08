@@ -1,0 +1,23 @@
+{
+  "fonction": "GET api/trouve/rouge/aléatoire",
+  "description": "Retourne une personne aléatoire de la liste rouge d'Interpol.",
+  "entrees": [
+    {
+      "nom": "(aucune)",
+      "type": null,
+      "partitions": [
+        { "label": "EntreeVide", "type": "nominal" }
+      ]
+    }
+  ],
+  "sorties": [
+    { "label": "200 - personne aléatoire" }
+  ],
+  "cas_de_test": [
+    {
+      "id": 1,
+      "entrees": { "(aucune)": "EntreeVide" },
+      "sortie": "200 - personne aléatoire"
+    }
+  ]
+}

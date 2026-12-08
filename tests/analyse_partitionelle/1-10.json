@@ -1,0 +1,42 @@
+{
+  "fonction": "GET api/trouve/jaune/disparuproche1/{date}",
+  "description": "Retourne la liste des disparus les plus proches d'une date donnée (au-dessus comme en dessous). Prend en entrée une date au format little endian (jj-mm-aaaa).",
+  "entrees": [
+    {
+      "nom": "date",
+      "type": "string",
+      "partitions": [
+        { "label": "DateValide",      "type": "nominal" },
+        { "label": "FormatInvalide",  "type": "exceptionnel" },
+        { "label": "DateInexistante", "type": "exceptionnel" },
+        { "label": "ChaineVide",      "type": "exceptionnel" }
+      ]
+    }
+  ],
+  "sorties": [
+    { "label": "200 - liste disparus proches" },
+    { "label": "400 Bad Request" }
+  ],
+  "cas_de_test": [
+    {
+      "id": 1,
+      "entrees": { "date": "DateValide" },
+      "sortie": "200 - liste disparus proches"
+    },
+    {
+      "id": 2,
+      "entrees": { "date": "FormatInvalide" },
+      "sortie": "400 Bad Request"
+    },
+    {
+      "id": 3,
+      "entrees": { "date": "DateInexistante" },
+      "sortie": "400 Bad Request"
+    },
+    {
+      "id": 4,
+      "entrees": { "date": "ChaineVide" },
+      "sortie": "400 Bad Request"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0">
+  <diagram name="Page-1" id="xt2bc9Os90HqW6Db5YOJ">
+    <mxGraphModel dx="1075" dy="565" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-1" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" value="" vertex="1">
+          <mxGeometry height="80" width="80" x="360" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-2" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;font style=&quot;font-size: 21px;&quot;&gt;E&lt;/font&gt;&lt;font style=&quot;font-size: 23px;&quot;&gt;0&lt;/font&gt;" vertex="1">
+          <mxGeometry height="70" width="70" x="365" y="695" as="geometry" />
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-3" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;font style=&quot;font-size: 21px;&quot;&gt;E&lt;/font&gt;&lt;font style=&quot;font-size: 23px;&quot;&gt;1&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="360" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-4" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;font style=&quot;font-size: 21px;&quot;&gt;E&lt;/font&gt;&lt;font style=&quot;font-size: 23px;&quot;&gt;2&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="750" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-5" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;font style=&quot;font-size: 21px;&quot;&gt;E&lt;/font&gt;&lt;font style=&quot;font-size: 23px;&quot;&gt;4&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="920" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-6" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;font style=&quot;font-size: 21px;&quot;&gt;E&lt;/font&gt;&lt;font style=&quot;font-size: 23px;&quot;&gt;3&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="590" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-8" edge="1" parent="1" source="Hb_T6ur6CFLcfN9kU5yh-3" style="curved=1;endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="Hb_T6ur6CFLcfN9kU5yh-4" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="670" y="320" />
+            </Array>
+            <mxPoint x="550" y="320" as="sourcePoint" />
+            <mxPoint x="750" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-18" connectable="0" parent="Hb_T6ur6CFLcfN9kU5yh-8" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;(Réponse)&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.0081" y="3" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-9" edge="1" parent="1" source="Hb_T6ur6CFLcfN9kU5yh-4" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=1;exitDx=0;exitDy=0;" target="Hb_T6ur6CFLcfN9kU5yh-5" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="850" y="480" as="sourcePoint" />
+            <mxPoint x="900" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-20" connectable="0" parent="Hb_T6ur6CFLcfN9kU5yh-9" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;[Reponse KO]&lt;br&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.257" y="-3" as="geometry">
+            <mxPoint y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-10" edge="1" parent="1" source="Hb_T6ur6CFLcfN9kU5yh-4" style="endArrow=classic;html=1;rounded=0;exitX=0;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;" target="Hb_T6ur6CFLcfN9kU5yh-6" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="850" y="480" as="sourcePoint" />
+            <mxPoint x="900" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-19" connectable="0" parent="Hb_T6ur6CFLcfN9kU5yh-10" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;[Reponse OK]&lt;br&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.2561" y="2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-11" edge="1" parent="1" source="Hb_T6ur6CFLcfN9kU5yh-1" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="Hb_T6ur6CFLcfN9kU5yh-3" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="500" y="550" as="sourcePoint" />
+            <mxPoint x="550" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-15" connectable="0" parent="Hb_T6ur6CFLcfN9kU5yh-11" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;?GET | POST |&amp;nbsp; PUT | DELETE&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.4394" y="3" as="geometry">
+            <mxPoint x="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-12" edge="1" parent="1" source="Hb_T6ur6CFLcfN9kU5yh-6" style="endArrow=classic;html=1;rounded=0;exitX=0;exitY=1;exitDx=0;exitDy=0;" target="Hb_T6ur6CFLcfN9kU5yh-1" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="500" y="550" as="sourcePoint" />
+            <mxPoint x="550" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-21" connectable="0" parent="Hb_T6ur6CFLcfN9kU5yh-12" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;!201 | !200&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.1368" y="2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-13" edge="1" parent="1" source="Hb_T6ur6CFLcfN9kU5yh-5" style="endArrow=classic;html=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="Hb_T6ur6CFLcfN9kU5yh-1" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="500" y="550" as="sourcePoint" />
+            <mxPoint x="550" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Hb_T6ur6CFLcfN9kU5yh-22" connectable="0" parent="Hb_T6ur6CFLcfN9kU5yh-13" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;!401 | !404 | !422&lt;br&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.0126" y="-2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

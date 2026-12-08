@@ -1,0 +1,63 @@
+{
+  "fonction": "DELETE api/clefs/supprimer/{keyId}",
+  "description": "Supprime une clé API existante. Nécessite une clé API admin valide. Prend en entrée l'identifiant de la clé à supprimer.",
+  "entrees": [
+    {
+      "nom": "apiKey",
+      "type": "string",
+      "partitions": [
+        { "label": "CleAdminValide",    "type": "nominal" },
+        { "label": "CleValideNonAdmin", "type": "exceptionnel" },
+        { "label": "CleInvalide",       "type": "exceptionnel" },
+        { "label": "CleAbsente",        "type": "exceptionnel" }
+      ]
+    },
+    {
+      "nom": "keyId",
+      "type": "string",
+      "partitions": [
+        { "label": "KeyIdExistant",   "type": "nominal" },
+        { "label": "KeyIdInexistant", "type": "exceptionnel" },
+        { "label": "ChaineVide",      "type": "exceptionnel" }
+      ]
+    }
+  ],
+  "sorties": [
+    { "label": "200 - clé supprimée" },
+    { "label": "401 Unauthorized" },
+    { "label": "403 Forbidden" },
+    { "label": "404 Not Found" }
+  ],
+  "cas_de_test": [
+    {
+      "id": 1,
+      "entrees": { "apiKey": "CleAdminValide", "keyId": "KeyIdExistant" },
+      "sortie": "200 - clé supprimée"
+    },
+    {
+      "id": 2,
+      "entrees": { "apiKey": "CleInvalide", "keyId": "KeyIdExistant" },
+      "sortie": "401 Unauthorized"
+    },
+    {
+      "id": 3,
+      "entrees": { "apiKey": "CleAbsente", "keyId": "KeyIdExistant" },
+      "sortie": "401 Unauthorized"
+    },
+    {
+      "id": 4,
+      "entrees": { "apiKey": "CleValideNonAdmin", "keyId": "KeyIdExistant" },
+      "sortie": "403 Forbidden"
+    },
+    {
+      "id": 5,
+      "entrees": { "apiKey": "CleAdminValide", "keyId": "KeyIdInexistant" },
+      "sortie": "404 Not Found"
+    },
+    {
+      "id": 6,
+      "entrees": { "apiKey": "CleAdminValide", "keyId": "ChaineVide" },
+      "sortie": "404 Not Found"
+    }
+  ]
+}

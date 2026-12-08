@@ -1,0 +1,43 @@
+{
+  "fonction": "POST api/clefs/creer",
+  "description": "Génère et retourne une nouvelle clé API aléatoire. Nécessite une clé API admin valide.",
+  "entrees": [
+    {
+      "nom": "apiKey",
+      "type": "string",
+      "partitions": [
+        { "label": "CleAdminValide",   "type": "nominal" },
+        { "label": "CleValideNonAdmin","type": "exceptionnel" },
+        { "label": "CleInvalide",      "type": "exceptionnel" },
+        { "label": "CleAbsente",       "type": "exceptionnel" }
+      ]
+    }
+  ],
+  "sorties": [
+    { "label": "201 - nouvelle clé créée" },
+    { "label": "401 Unauthorized" },
+    { "label": "403 Forbidden" }
+  ],
+  "cas_de_test": [
+    {
+      "id": 1,
+      "entrees": { "apiKey": "CleAdminValide" },
+      "sortie": "201 - nouvelle clé créée"
+    },
+    {
+      "id": 2,
+      "entrees": { "apiKey": "CleValideNonAdmin" },
+      "sortie": "403 Forbidden"
+    },
+    {
+      "id": 3,
+      "entrees": { "apiKey": "CleInvalide" },
+      "sortie": "401 Unauthorized"
+    },
+    {
+      "id": 4,
+      "entrees": { "apiKey": "CleAbsente" },
+      "sortie": "401 Unauthorized"
+    }
+  ]
+}

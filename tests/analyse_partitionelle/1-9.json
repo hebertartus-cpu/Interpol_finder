@@ -1,0 +1,23 @@
+{
+  "fonction": "GET api/trouve/rouge/mechantpaschezlui",
+  "description": "Retourne la liste des criminels ayant agi hors de leur pays d'origine.",
+  "entrees": [
+    {
+      "nom": "(aucune)",
+      "type": null,
+      "partitions": [
+        { "label": "EntreeVide", "type": "nominal" }
+      ]
+    }
+  ],
+  "sorties": [
+    { "label": "200 - liste criminels" }
+  ],
+  "cas_de_test": [
+    {
+      "id": 1,
+      "entrees": { "(aucune)": "EntreeVide" },
+      "sortie": "200 - liste criminels"
+    }
+  ]
+}

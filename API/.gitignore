@@ -1,0 +1,6 @@
+data/db-*
+node_modules
+.stryker-tmp
+node_modules/
+.env
+.cache/

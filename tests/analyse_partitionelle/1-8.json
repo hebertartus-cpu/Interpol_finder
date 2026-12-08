@@ -1,0 +1,36 @@
+{
+  "fonction": "GET api/trouve/rouge/visage/payscrime/{pays}",
+  "description": "Retourne les visages de tous les criminels ayant agi dans un pays donné. Prend en entrée le nom du pays en français.",
+  "entrees": [
+    {
+      "nom": "pays",
+      "type": "string",
+      "partitions": [
+        { "label": "NomPaysValide",  "type": "nominal" },
+        { "label": "ChaineNonPays", "type": "exceptionnel" },
+        { "label": "ChaineVide",    "type": "exceptionnel" }
+      ]
+    }
+  ],
+  "sorties": [
+    { "label": "200 - liste visages" },
+    { "label": "400 Bad Request" }
+  ],
+  "cas_de_test": [
+    {
+      "id": 1,
+      "entrees": { "pays": "NomPaysValide" },
+      "sortie": "200 - liste visages"
+    },
+    {
+      "id": 2,
+      "entrees": { "pays": "ChaineNonPays" },
+      "sortie": "400 Bad Request"
+    },
+    {
+      "id": 3,
+      "entrees": { "pays": "ChaineVide" },
+      "sortie": "400 Bad Request"
+    }
+  ]
+}
