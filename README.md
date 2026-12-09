@@ -176,9 +176,6 @@ export API_KEY_USER="normal"
 export INTERPOL_ID="2026/20268"
 ```
 
-## 📎 Ressources
-
-- 📁 Google Drive de l'équipe : _lien à ajouter_
 
 ## 👥 Auteurs
 
